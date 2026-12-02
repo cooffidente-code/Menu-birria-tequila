@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birria Tequila — Menu | Tulum</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #111; color: #f2f2f2; }
+  header { background: #000; color: #fff; padding: 30px 20px 22px; text-align: center; border-bottom: 3px solid #ffd21f; }
+  header h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 42px; color: #ffd21f; }
+  header h1 span { color: #e63946; }
+  header p { margin: 8px 0 0; opacity: .85; letter-spacing: 2px; font-size: 13px; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  h2.cat { color: #ffd21f; text-transform: uppercase; letter-spacing: 1px; font-size: 20px; margin: 28px 0 12px; border-bottom: 1px solid #333; padding-bottom: 6px; }
+  .plato { background: #1c1c1c; border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; gap: 14px; }
+  .plato img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; flex-shrink: 0; }
+  .plato .info { flex: 1; min-width: 0; }
+  .plato .fila { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .plato h3 { margin: 0; font-size: 17px; }
+  .precio { font-weight: bold; font-size: 17px; color: #ffd21f; white-space: nowrap; }
+  .plato p { margin: 6px 0 0; color: #bbb; font-size: 14px; line-height: 1.4; }
+  #estado { text-align: center; color: #888; font-size: 13px; margin-top: 22px; }
+  .vacio { text-align: center; color: #888; padding: 30px 0; }
+  footer { text-align: center; color: #888; font-size: 13px; padding: 0 20px 30px; line-height: 1.7; }
+  footer a { color: #ffd21f; text-decoration: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Birria <span>Tequila</span></h1>
+  <p>TULUM &middot; MEXICAN FOOD &amp; DRINKS</p>
+</header>
+<main>
+  <div id="menu"><p class="vacio">Loading menu&hellip;</p></div>
+  <p id="estado"></p>
+</main>
+<footer>
+  Instagram <a href="https://www.instagram.com/birriatequilatulum">@birriatequilatulum</a> &middot; TikTok @birriatequila.tulum<br>
+  Prices in Mexican pesos (MXN).
+</footer>
+<script>
+const SCRIPT_URL = "PEGA_AQUI_TU_URL";
+const ORDEN = ["Most Popular","Appetizer","Antojitos","To Share","Let's Go for Birria","Not Birria Today","Desserts","Coffee","Cantaritos","Spirits","Cocktails — Margaritas","Cocktails — Mezcalitas","Cocktails — Other Classics","Cheladas and More","Beer","Soft Drink"];
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function tarjeta(d){
+  return '<div class="plato">' +
+    (d.foto ? '<img src="images/' + esc(d.foto) + '" alt="' + esc(d.nombre) + '" loading="lazy">' : '') +
+    '<div class="info"><div class="fila"><h3>' + esc(d.nombre) + '</h3><span class="precio">$' + esc(d.precio) + '</span></div>' +
+    (d.descripcion ? '<p>' + esc(d.descripcion) + '</p>' : '') + '</div></div>';
+}
+async function cargarMenu() {
+  try {
+    const r = await fetch(SCRIPT_URL);
+    const data = await r.json();
+    const visibles = (data.dishes || []).filter(d => d.habilitado);
+    const cont = document.getElementById("menu");
+    if (!visibles.length) {
+      cont.innerHTML = '<p class="vacio">No dishes available at the moment.</p>';
+    } else {
+      let html = "";
+      const cats = ORDEN.concat([...new Set(visibles.map(d => d.categoria))].filter(c => ORDEN.indexOf(c) === -1));
+      for (const cat of cats) {
+        const items = visibles.filter(d => d.categoria === cat);
+        if (!items.length) continue;
+        html += '<h2 class="cat">' + esc(cat) + '</h2>';
+        for (const d of items) html += tarjeta(d);
+      }
+      cont.innerHTML = html;
+    }
+    document.getElementById("estado").textContent = "Last updated: " + new Date().toLocaleTimeString("en-US");
+  } catch (e) {
+    document.getElementById("menu").innerHTML = '<p class="vacio">Could not load the menu. Please try again in a moment.</p>';
+  }
+}
+cargarMenu();
+setInterval(cargarMenu, 10000);
+</script>
+</body>
+</html>
