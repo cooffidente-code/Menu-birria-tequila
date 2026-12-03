@@ -7,7 +7,7 @@
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f4f4f4; color: #222; }
   header { background: #111; color: #ffd21f; padding: 22px 20px; text-align: center; }
-  header h1 { margin: 0; font-size: 24px; }
+  header img.logo { max-width: 300px; width: 85%; height: auto; display: block; margin: 0 auto 8px; }
   header p { margin: 6px 0 0; opacity: .85; color: #fff; }
   main { max-width: 640px; margin: 0 auto; padding: 20px 16px; }
   h2.cat { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; margin: 26px 0 10px; color: #111; border-bottom: 2px solid #ffd21f; padding-bottom: 4px; }
@@ -16,6 +16,7 @@
   .plato .info { flex: 1; min-width: 0; }
   .plato h3 { margin: 0 0 2px; font-size: 16px; }
   .plato p { margin: 0; color: #555; font-size: 13px; }
+  .plato p.es { color: #999; font-style: italic; }
   .badge { display: inline-block; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 20px; margin-top: 6px; }
   .on { background: #dcf5e3; color: #1c7a3a; }
   .off { background: #eee; color: #888; }
@@ -27,8 +28,8 @@
 </head>
 <body>
 <header>
-  <h1>Menu Admin</h1>
-  <p>Birria Tequila — turn dishes on or off, it shows on the menu</p>
+  <img class="logo" src="images/logo-birria-tequila.jpg" alt="Birria Tequila">
+  <p>Menu Admin — turn dishes on or off, it shows on the menu</p>
 </header>
 <main>
   <div id="lista"><p style="text-align:center;color:#888">Loading dishes&hellip;</p></div>
@@ -36,7 +37,7 @@
   <p id="estado"></p>
 </main>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEf2U92loL3cTPpMF57rbha_Pb7z3Xd3Tpf7aF5cgx8GD3krH4OceW0-8heCXpcdk0SQ/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySPf_xbS0HLa-9k_Chsfh3UTsRbFZ98FaKUwntGoflQkm09UnJ5DuC6FssvR2leTPkpg/exec";
 const ORDEN = ["Most Popular","Appetizer","Antojitos","To Share","Let's Go for Birria","Not Birria Today","Desserts","Coffee","Cantaritos","Spirits","Cocktails — Margaritas","Cocktails — Mezcalitas","Cocktails — Other Classics","Cheladas and More","Beer","Soft Drink"];
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 async function cargar() {
@@ -45,16 +46,17 @@ async function cargar() {
   const dishes = data.dishes || [];
   const cont = document.getElementById("lista");
   let html = "";
-  const cats = ORDEN.concat([...new Set(dishes.map(d => d.categoria))].filter(c => ORDEN.indexOf(c) === -1));
+  const cats = ORDEN.concat([...new Set(dishes.map(d => d.cat_en))].filter(c => ORDEN.indexOf(c) === -1));
   for (const cat of cats) {
-    const items = dishes.filter(d => d.categoria === cat);
+    const items = dishes.filter(d => d.cat_en === cat);
     if (!items.length) continue;
     html += '<h2 class="cat">' + esc(cat) + '</h2>';
     for (const d of items) {
       html += '<div class="plato">' +
         (d.foto ? '<img src="images/' + esc(d.foto) + '" alt="">' : '') +
-        '<div class="info"><h3>' + esc(d.nombre) + ' — $' + esc(d.precio) + '</h3>' +
-        (d.descripcion ? '<p>' + esc(d.descripcion) + '</p>' : '') +
+        '<div class="info"><h3>' + esc(d.nombre_en) + ' — $' + esc(d.precio) + '</h3>' +
+        (d.nombre_es && d.nombre_es !== d.nombre_en ? '<p class="es">' + esc(d.nombre_es) + '</p>' : '') +
+        (d.desc_en ? '<p>' + esc(d.desc_en) + '</p>' : '') +
         '<span class="badge ' + (d.habilitado ? "on" : "off") + '">' + (d.habilitado ? "Enabled" : "Disabled") + '</span></div>' +
         '<button class="' + (d.habilitado ? "apagar" : "") + '" onclick="cambiar(' + d.row + ',' + (!d.habilitado) + ')">' + (d.habilitado ? "Disable" : "Enable") + '</button></div>';
     }
