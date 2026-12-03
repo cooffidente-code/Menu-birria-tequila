@@ -6,10 +6,10 @@
 <title>Birria Tequila — Menu | Tulum</title>
 <style>
   body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #111; color: #f2f2f2; }
-  header { background: #000; color: #fff; padding: 30px 20px 22px; text-align: center; border-bottom: 3px solid #ffd21f; }
-  header h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 42px; color: #ffd21f; }
-  header h1 span { color: #e63946; }
-  header p { margin: 8px 0 0; opacity: .85; letter-spacing: 2px; font-size: 13px; }
+  header { background: #000; color: #fff; padding: 26px 20px 20px; text-align: center; border-bottom: 3px solid #ffd21f; position: relative; }
+  header img.logo { max-width: 340px; width: 88%; height: auto; display: block; margin: 0 auto; }
+  header p { margin: 10px 0 0; opacity: .85; letter-spacing: 2px; font-size: 13px; }
+  #langToggle { position: absolute; top: 12px; right: 12px; background: #1c1c1c; color: #ffd21f; border: 1px solid #ffd21f; border-radius: 20px; padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer; }
   main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
   h2.cat { color: #ffd21f; text-transform: uppercase; letter-spacing: 1px; font-size: 20px; margin: 28px 0 12px; border-bottom: 1px solid #333; padding-bottom: 6px; }
   .plato { background: #1c1c1c; border-radius: 12px; padding: 14px; margin-bottom: 12px; display: flex; gap: 14px; }
@@ -18,16 +18,31 @@
   .plato .fila { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
   .plato h3 { margin: 0; font-size: 17px; }
   .precio { font-weight: bold; font-size: 17px; color: #ffd21f; white-space: nowrap; }
-  .plato p { margin: 6px 0 0; color: #bbb; font-size: 14px; line-height: 1.4; }
+  .plato p { margin: 6px 0 0; color: #bbb; font-size: 13px; line-height: 1.45; }
   #estado { text-align: center; color: #888; font-size: 13px; margin-top: 22px; }
   .vacio { text-align: center; color: #888; padding: 30px 0; }
   footer { text-align: center; color: #888; font-size: 13px; padding: 0 20px 30px; line-height: 1.7; }
   footer a { color: #ffd21f; text-decoration: none; }
+  /* Language picker overlay */
+  #picker { position: fixed; inset: 0; background: #000; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #picker img.logo { max-width: 340px; width: 88%; height: auto; margin-bottom: 26px; }
+  #picker h2 { color: #ffd21f; font-size: 22px; margin: 0 0 6px; }
+  #picker p { color: #bbb; margin: 0 0 26px; font-size: 15px; }
+  #picker button { display: block; width: 240px; margin: 0 auto 12px; padding: 16px; font-size: 18px; font-weight: bold; border-radius: 12px; border: 2px solid #ffd21f; background: #1c1c1c; color: #ffd21f; cursor: pointer; }
+  #picker button:hover { background: #ffd21f; color: #111; }
 </style>
 </head>
 <body>
+<div id="picker" style="display:none">
+  <img class="logo" src="images/logo-birria-tequila.jpg" alt="Birria Tequila">
+  <h2>Choose your language</h2>
+  <p>Elige tu idioma</p>
+  <button onclick="elegirIdioma('en')">English</button>
+  <button onclick="elegirIdioma('es')">Español</button>
+</div>
 <header>
-  <h1>Birria <span>Tequila</span></h1>
+  <button id="langToggle" onclick="cambiarIdioma()">ES</button>
+  <img class="logo" src="images/logo-birria-tequila.jpg" alt="Birria Tequila">
   <p>TULUM &middot; MEXICAN FOOD &amp; DRINKS</p>
 </header>
 <main>
@@ -36,41 +51,69 @@
 </main>
 <footer>
   Instagram <a href="https://www.instagram.com/birriatequilatulum">@birriatequilatulum</a> &middot; TikTok @birriatequila.tulum<br>
-  Prices in Mexican pesos (MXN).
+  <span id="notaPrecios">Prices in Mexican pesos (MXN).</span>
 </footer>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEf2U92loL3cTPpMF57rbha_Pb7z3Xd3Tpf7aF5cgx8GD3krH4OceW0-8heCXpcdk0SQ/exec";
-const ORDEN = ["Most Popular","Appetizer","Antojitos","To Share","Let's Go for Birria","Not Birria Today","Desserts","Coffee","Cantaritos","Spirits","Cocktails — Margaritas","Cocktails — Mezcalitas","Cocktails — Other Classics","Cheladas and More","Beer","Soft Drink"];
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySPf_xbS0HLa-9k_Chsfh3UTsRbFZ98FaKUwntGoflQkm09UnJ5DuC6FssvR2leTPkpg/exec";
+const ORDEN_EN = ["Most Popular","Appetizer","Antojitos","To Share","Let's Go for Birria","Not Birria Today","Desserts","Coffee","Cantaritos","Spirits","Cocktails — Margaritas","Cocktails — Mezcalitas","Cocktails — Other Classics","Cheladas and More","Beer","Soft Drink"];
+const ORDEN_ES = ["Los Más Pedidos","Entradas","Antojitos","Para Compartir","¡Vamos por Birria!","Hoy No Birria","Postres","Café","Cantaritos","Destilados","Cócteles — Margaritas","Cócteles — Mezcalitas","Cócteles — Otros Clásicos","Cheladas y Más","Cerveza","Refrescos"];
+const T = {
+  en: { loading: "Loading menu…", empty: "No dishes available at the moment.", error: "Could not load the menu. Please try again in a moment.", updated: "Last updated: ", prices: "Prices in Mexican pesos (MXN).", toggle: "ES" },
+  es: { loading: "Cargando el menú…", empty: "No hay platillos disponibles por el momento.", error: "No se pudo cargar el menú. Inténtalo de nuevo en un momento.", updated: "Última actualización: ", prices: "Precios en pesos mexicanos (MXN).", toggle: "EN" }
+};
+let lang = localStorage.getItem("bt-lang") || "";
+let datos = null;
 function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function elegirIdioma(l){ lang = l; localStorage.setItem("bt-lang", l); document.getElementById("picker").style.display = "none"; aplicarIdioma(); }
+function cambiarIdioma(){ elegirIdioma(lang === "es" ? "en" : "es"); }
+function aplicarIdioma(){
+  document.documentElement.lang = lang;
+  document.getElementById("langToggle").textContent = T[lang].toggle;
+  document.getElementById("notaPrecios").textContent = T[lang].prices;
+  if (datos) pintar(datos);
+}
 function tarjeta(d){
+  const nombre = lang === "es" ? d.nombre_es : d.nombre_en;
+  const desc = lang === "es" ? d.desc_es : d.desc_en;
   return '<div class="plato">' +
-    (d.foto ? '<img src="images/' + esc(d.foto) + '" alt="' + esc(d.nombre) + '" loading="lazy">' : '') +
-    '<div class="info"><div class="fila"><h3>' + esc(d.nombre) + '</h3><span class="precio">$' + esc(d.precio) + '</span></div>' +
-    (d.descripcion ? '<p>' + esc(d.descripcion) + '</p>' : '') + '</div></div>';
+    (d.foto ? '<img src="images/' + esc(d.foto) + '" alt="' + esc(nombre) + '" loading="lazy">' : '') +
+    '<div class="info"><div class="fila"><h3>' + esc(nombre) + '</h3><span class="precio">$' + esc(d.precio) + '</span></div>' +
+    (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div></div>';
+}
+function pintar(data){
+  const visibles = (data.dishes || []).filter(d => d.habilitado);
+  const cont = document.getElementById("menu");
+  if (!visibles.length) {
+    cont.innerHTML = '<p class="vacio">' + T[lang].empty + '</p>';
+  } else {
+    const orden = lang === "es" ? ORDEN_ES : ORDEN_EN;
+    const claveCat = lang === "es" ? "cat_es" : "cat_en";
+    let html = "";
+    const cats = orden.concat([...new Set(visibles.map(d => d[claveCat]))].filter(c => orden.indexOf(c) === -1));
+    for (const cat of cats) {
+      const items = visibles.filter(d => d[claveCat] === cat);
+      if (!items.length) continue;
+      html += '<h2 class="cat">' + esc(cat) + '</h2>';
+      for (const d of items) html += tarjeta(d);
+    }
+    cont.innerHTML = html;
+  }
+  document.getElementById("estado").textContent = T[lang].updated + new Date().toLocaleTimeString(lang === "es" ? "es-MX" : "en-US");
 }
 async function cargarMenu() {
   try {
     const r = await fetch(SCRIPT_URL);
-    const data = await r.json();
-    const visibles = (data.dishes || []).filter(d => d.habilitado);
-    const cont = document.getElementById("menu");
-    if (!visibles.length) {
-      cont.innerHTML = '<p class="vacio">No dishes available at the moment.</p>';
-    } else {
-      let html = "";
-      const cats = ORDEN.concat([...new Set(visibles.map(d => d.categoria))].filter(c => ORDEN.indexOf(c) === -1));
-      for (const cat of cats) {
-        const items = visibles.filter(d => d.categoria === cat);
-        if (!items.length) continue;
-        html += '<h2 class="cat">' + esc(cat) + '</h2>';
-        for (const d of items) html += tarjeta(d);
-      }
-      cont.innerHTML = html;
-    }
-    document.getElementById("estado").textContent = "Last updated: " + new Date().toLocaleTimeString("en-US");
+    datos = await r.json();
+    pintar(datos);
   } catch (e) {
-    document.getElementById("menu").innerHTML = '<p class="vacio">Could not load the menu. Please try again in a moment.</p>';
+    document.getElementById("menu").innerHTML = '<p class="vacio">' + T[lang].error + '</p>';
   }
+}
+if (!lang) {
+  document.getElementById("picker").style.display = "flex";
+  document.getElementById("menu").innerHTML = '<p class="vacio">' + T.en.loading + '</p>';
+} else {
+  aplicarIdioma();
 }
 cargarMenu();
 setInterval(cargarMenu, 10000);
